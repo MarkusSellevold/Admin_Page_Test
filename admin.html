@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Home Base</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #F4F3F0; color: #1A1A18; min-height: 100vh; }
+
+    /* ── Tokens ─────────────────────── */
+    :root {
+      --ink: #1A1A18;
+      --clay: #B8906B;
+      --clay-deep: #9B7455;
+      --cream: #FAFAF8;
+      --parchment: #F4F3F0;
+      --sand: #E5DED5;
+      --stone: #7A756E;
+      --sidebar: #1A1A18;
+      --success: #4A8A68;
+      --danger: #B85252;
+      --shadow: 0 1px 3px rgba(26,26,24,0.08), 0 4px 16px rgba(26,26,24,0.05);
+    }
+
+    /* ── Login ──────────────────────── */
+    #login-screen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; background: #1A1A18;
+    }
+    .login-card {
+      background: #FAFAF8; padding: 3rem 2.5rem; width: 100%; max-width: 380px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    }
+    .login-logo { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2rem; }
+    .login-logo span { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+    .login-card h2 { font-family: 'DM Sans', sans-serif; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stone); margin-bottom: 1.75rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--stone); margin-bottom: 0.5rem; }
+    .form-control {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--sand); background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink); outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--clay); }
+    .btn-primary {
+      width: 100%; padding: 14px; background: var(--clay); color: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: 0.7rem; letter-spacing: 0.18em;
+      text-transform: uppercase; border: none; cursor: pointer; transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-primary:hover { background: var(--clay-deep); }
+    .login-error { color: var(--danger); font-size: 0.78rem; margin-top: 0.75rem; display: none; }
+
+    /* ── App Shell ──────────────────── */
+    #app { display: none; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 220px;
+      background: var(--sidebar); display: flex; flex-direction: column;
+      z-index: 10;
+    }
+    .sidebar-logo {
+      padding: 1.5rem 1.25rem 1.25rem;
+      display: flex; align-items: center; gap: 0.6rem;
+      border-bottom: 1px solid rgba(250,250,248,0.07);
+    }
+    .sidebar-logo span { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(250,250,248,0.9); }
+    .sidebar-nav { flex: 1; padding: 1rem 0; }
+    .nav-section-label {
+      font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(250,250,248,0.3); padding: 0.75rem 1.25rem 0.4rem;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.65rem 1.25rem; font-size: 0.78rem; color: rgba(250,250,248,0.55);
+      cursor: pointer; transition: all 0.15s; text-decoration: none;
+      border-left: 2px solid transparent;
+    }
+    .nav-item:hover { color: rgba(250,250,248,0.9); background: rgba(250,250,248,0.04); }
+    .nav-item.active { color: #FAFAF8; border-left-color: var(--clay); background: rgba(184,144,107,0.1); }
+    .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+    .nav-item.active svg { opacity: 1; }
+    .sidebar-footer {
+      padding: 1rem 1.25rem; border-top: 1px solid rgba(250,250,248,0.07);
+    }
+    .sidebar-footer a {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.72rem; color: rgba(250,250,248,0.35);
+      text-decoration: none; transition: color 0.15s; cursor: pointer;
+    }
+    .sidebar-footer a:hover { color: rgba(250,250,248,0.7); }
+
+    /* Main */
+    .main { margin-left: 220px; height: 100vh; overflow-y: auto; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(244,243,240,0.97); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--sand);
+      padding: 0 2rem; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar h1 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 1.3rem; color: var(--ink); }
+    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    /* Buttons */
+    .btn {
+      font-family: 'DM Sans', sans-serif; font-size: 0.68rem; letter-spacing: 0.14em;
+      text-transform: uppercase; padding: 9px 20px; border: none; cursor: pointer;
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-clay { background: var(--clay); color: var(--cream); }
+    .btn-clay:hover { background: var(--clay-deep); }
+    .btn-outline-sm {
+      border: 1px solid var(--sand); background: var(--cream); color: var(--stone);
+      padding: 7px 14px; font-size: 0.68rem; letter-spacing: 0.1em;
+    }
+    .btn-outline-sm:hover { border-color: var(--clay); color: var(--clay); }
+    .btn-danger-sm {
+      border: none; background: none; color: var(--stone); padding: 6px 8px;
+      font-size: 0.7rem; cursor: pointer; transition: color 0.15s;
+    }
+    .btn-danger-sm:hover { color: var(--danger); }
+    .btn-edit-sm {
+      border: none; background: none; color: var(--stone); padding: 6px 8px;
+      font-size: 0.7rem; cursor: pointer; transition: color 0.15s;
+    }
+    .btn-edit-sm:hover { color: var(--clay); }
+
+    /* Content area */
+    .content { padding: 2rem; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--cream); padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow); cursor: pointer; transition: box-shadow 0.15s;
+      border-bottom: 2px solid transparent;
+    }
+    .stat-card:hover { box-shadow: 0 4px 20px rgba(26,26,24,0.1); }
+    .stat-card.active { border-bottom-color: var(--clay); }
+    .stat-label { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stone); margin-bottom: 0.4rem; }
+    .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; color: var(--ink); line-height: 1; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 320px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--stone); pointer-events: none; }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--sand);
+      background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+      color: var(--ink); outline: none; transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--clay); }
+    .filter-pill {
+      padding: 7px 14px; border: 1px solid var(--sand); background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: 0.65rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--stone); cursor: pointer; transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color: var(--clay); color: var(--clay); }
+    .filter-pill.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+    /* Table */
+    .table-wrap { background: var(--cream); box-shadow: var(--shadow); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone);
+      padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--sand);
+      background: #FAFAF8; font-weight: 400;
+    }
+    tbody tr { border-bottom: 1px solid rgba(229,222,213,0.6); transition: background 0.12s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(244,243,240,0.7); }
+    tbody td { padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--ink); vertical-align: middle; }
+    .td-img { width: 52px; height: 68px; object-fit: cover; display: block; background: var(--parchment); }
+    .td-name { font-size: 0.85rem; font-weight: 400; color: var(--ink); }
+    .td-sub { font-size: 0.7rem; color: var(--stone); margin-top: 2px; }
+    .td-cat {
+      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--stone); background: var(--parchment); padding: 3px 8px; display: inline-block;
+    }
+    .td-price { font-size: 0.85rem; }
+    .badge-light { background: #FAFAF8; border: 1px solid var(--sand); color: var(--ink); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; }
+    .badge-clay { background: var(--clay); color: var(--cream); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; }
+    .badge-none { color: var(--stone); font-size: 0.75rem; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .status-dot.in { background: var(--success); }
+    .status-dot.out { background: var(--danger); }
+    .td-actions { display: flex; align-items: center; gap: 0; white-space: nowrap; }
+    .empty-row td { text-align: center; padding: 3rem; color: var(--stone); font-size: 0.85rem; }
+
+    /* ── Modal ──────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(26,26,24,0.6);
+      z-index: 100; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--cream); width: 100%; max-width: 560px; max-height: 90vh;
+      overflow-y: auto; box-shadow: 0 24px 64px rgba(26,26,24,0.25);
+      transform: translateY(12px); transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      padding: 1.5rem 1.75rem 1.25rem;
+      border-bottom: 1px solid var(--sand);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--stone); padding: 4px; transition: color 0.15s; }
+    .modal-close:hover { color: var(--ink); }
+    .modal-body { padding: 1.5rem 1.75rem; }
+    .modal-footer { padding: 1.25rem 1.75rem; border-top: 1px solid var(--sand); display: flex; justify-content: flex-end; gap: 0.75rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row-full { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); margin-bottom: 0.45rem; }
+    .form-group select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237A756E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+    /* Image preview */
+    .img-preview-wrap {
+      width: 100px; height: 133px; background: var(--parchment); border: 1px solid var(--sand);
+      overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .img-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .img-placeholder { font-size: 0.65rem; color: var(--stone); text-align: center; padding: 0.5rem; }
+    .img-upload-area {
+      border: 1px dashed var(--sand); padding: 1rem; text-align: center;
+      cursor: pointer; transition: border-color 0.2s; background: var(--parchment);
+    }
+    .img-upload-area:hover { border-color: var(--clay); }
+    .img-upload-area p { font-size: 0.72rem; color: var(--stone); margin-top: 0.4rem; }
+    #img-file-input { display: none; }
+
+    /* Toggle */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-top: 1px solid var(--sand); margin-top: 0.5rem; }
+    .toggle-label { font-size: 0.78rem; color: var(--ink); }
+    .toggle { position: relative; width: 36px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: var(--sand); border-radius: 20px; cursor: pointer; transition: background 0.2s; }
+    .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s; }
+    .toggle input:checked + .toggle-slider { background: var(--success); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+      background: var(--ink); color: var(--cream); padding: 0.75rem 1.25rem;
+      font-size: 0.78rem; box-shadow: 0 4px 16px rgba(26,26,24,0.2);
+      transform: translateY(8px); opacity: 0; transition: all 0.25s; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* Confirm modal */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(26,26,24,0.5);
+      z-index: 150; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.15s;
+    }
+    .confirm-overlay.open { opacity: 1; pointer-events: all; }
+    .confirm-box {
+      background: var(--cream); padding: 2rem; max-width: 340px; width: 100%;
+      box-shadow: 0 16px 48px rgba(26,26,24,0.2);
+    }
+    .confirm-box h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; margin-bottom: 0.6rem; }
+    .confirm-box p { font-size: 0.82rem; color: var(--stone); margin-bottom: 1.5rem; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+    .btn-cancel { background: none; border: 1px solid var(--sand); color: var(--stone); padding: 9px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+    .btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-delete { background: var(--danger); color: white; border: none; padding: 9px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.15s; }
+    .btn-delete:hover { background: #9B3A3A; }
+
+    /* Change password section */
+    .settings-card { background: var(--cream); box-shadow: var(--shadow); padding: 2rem; max-width: 420px; }
+    .settings-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ───────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="24" height="22" viewBox="0 0 26 24" fill="none"><path d="M13 1.5L24.5 11H20.5V22.5H15.5V16.5H10.5V22.5H5.5V11H1.5L13 1.5Z" stroke="#1A1A18" stroke-width="1.35" stroke-linejoin="round"/></svg>
+      <span>HOME BASE</span>
+    </div>
+    <h2>Admin Portal</h2>
+    <form id="login-form" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="Enter admin password" autofocus>
+      </div>
+      <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+      <p class="login-error" id="login-error">Incorrect password. Please try again.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ── APP ─────────────────────────────────────────────────── -->
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="20" height="18" viewBox="0 0 26 24" fill="none"><path d="M13 1.5L24.5 11H20.5V22.5H15.5V16.5H10.5V22.5H5.5V11H1.5L13 1.5Z" stroke="rgba(250,250,248,0.85)" stroke-width="1.35" stroke-linejoin="round"/></svg>
+      <span>HOME BASE</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Catalogue</div>
+      <div class="nav-item active" data-view="products" data-cat="" onclick="switchView('products','',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        All Products
+      </div>
+      <div class="nav-item" data-view="products" data-cat="chairs" onclick="switchView('products','chairs',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Chairs
+      </div>
+      <div class="nav-item" data-view="products" data-cat="tables" onclick="switchView('products','tables',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Tables
+      </div>
+      <div class="nav-item" data-view="products" data-cat="sofas" onclick="switchView('products','sofas',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Sofas
+      </div>
+      <div class="nav-item" data-view="products" data-cat="lighting" onclick="switchView('products','lighting',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Lighting
+      </div>
+      <div class="nav-item" data-view="products" data-cat="accessories" onclick="switchView('products','accessories',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Accessories
+      </div>
+      <div class="nav-section-label" style="margin-top:1rem;">System</div>
+      <div class="nav-item" data-view="settings" onclick="switchView('settings','',this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Store
+      </a>
+      <a onclick="logout()" style="margin-top:0.6rem;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <h1 id="topbar-title">Products</h1>
+      <div class="topbar-actions">
+        <button class="btn btn-clay" onclick="openAdd()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Product
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Products View -->
+      <div id="view-products">
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" id="search-input" type="text" placeholder="Search products…" oninput="renderTable()">
+          </div>
+          <div id="filter-pills" style="display:flex;gap:0.5rem;flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:72px;">Image</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Badge</th>
+                <th>Stock</th>
+                <th style="width:90px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div id="view-settings" style="display:none;">
+        <div class="settings-card">
+          <h2>Change Password</h2>
+          <form onsubmit="changePassword(event)">
+            <div class="form-group form-row-full" style="margin-bottom:1rem;">
+              <label>New Password</label>
+              <input type="password" id="new-password" class="form-control" placeholder="Enter new password" required minlength="6">
+            </div>
+            <div class="form-group form-row-full" style="margin-bottom:1.5rem;">
+              <label>Confirm Password</label>
+              <input type="password" id="confirm-password" class="form-control" placeholder="Confirm new password" required>
+            </div>
+            <button type="submit" class="btn btn-clay">Update Password</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ── EDIT / ADD MODAL ────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Edit Product</h2>
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="f-name" class="form-control" placeholder="e.g. Arc Lounge Chair" required>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="f-category" class="form-control">
+            <option value="chairs">Chairs</option>
+            <option value="tables">Tables</option>
+            <option value="sofas">Sofas</option>
+            <option value="lighting">Lighting</option>
+            <option value="accessories">Accessories</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Subcategory</label>
+          <input type="text" id="f-subcategory" class="form-control" placeholder="e.g. Lounge, Dining…">
+        </div>
+        <div class="form-group">
+          <label>Price (NOK) *</label>
+          <input type="number" id="f-price" class="form-control" placeholder="e.g. 8900" min="0" step="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Badge Text</label>
+          <input type="text" id="f-badge" class="form-control" placeholder="e.g. New, Bestseller, Sale">
+        </div>
+        <div class="form-group">
+          <label>Badge Style</label>
+          <select id="f-badgeType" class="form-control">
+            <option value="">None</option>
+            <option value="light">Light (white bg)</option>
+            <option value="clay">Clay (accent bg)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Image -->
+      <div class="form-row-full">
+        <div class="form-group">
+          <label>Image</label>
+          <div style="display:flex;gap:1rem;align-items:flex-start;">
+            <div class="img-preview-wrap" id="img-preview-wrap">
+              <div class="img-placeholder">No image</div>
+            </div>
+            <div style="flex:1;">
+              <input type="text" id="f-image" class="form-control" placeholder="https://… or upload below" oninput="updateImagePreview(this.value)" style="margin-bottom:0.75rem;">
+              <div class="img-upload-area" onclick="document.getElementById('img-file-input').click()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A756E" stroke-width="1.5" style="margin:0 auto;display:block;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Click to upload image</p>
+                <p style="font-size:0.65rem;margin-top:2px;color:#aaa;">JPG, PNG, WEBP</p>
+              </div>
+              <input type="file" id="img-file-input" accept="image/*" onchange="handleImageUpload(this)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured toggle -->
+      <div class="toggle-row">
+        <span class="toggle-label">Featured on homepage</span>
+        <label class="toggle">
+          <input type="checkbox" id="f-featured">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- In Stock toggle -->
+      <div class="toggle-row">
+        <span class="toggle-label">In Stock</span>
+        <label class="toggle">
+          <input type="checkbox" id="f-inStock" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-clay" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM DELETE ──────────────────────────────────────── -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Delete Product</h3>
+    <p id="confirm-text">Are you sure you want to delete this product? This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ───────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── State ──────────────────────────────────────────────────── */
+  let token = sessionStorage.getItem('admin_token') || '';
+  let products = [];
+  let editingId = null;
+  let deletingId = null;
+  let activeCategory = '';
+  let currentView = 'products';
+
+  const CATEGORIES = ['chairs', 'tables', 'sofas', 'lighting', 'accessories'];
+  const CAT_LABELS = { chairs: 'Chairs', tables: 'Tables', sofas: 'Sofas', lighting: 'Lighting', accessories: 'Accessories' };
+
+  /* ── Boot ───────────────────────────────────────────────────── */
+  if (token) showApp();
+  else showLogin();
+
+  function showLogin() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+
+  async function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    await loadProducts();
+    renderStats();
+    renderFilterPills();
+    renderTable();
+  }
+
+  /* ── Auth ───────────────────────────────────────────────────── */
+  async function doLogin(e) {
+    e.preventDefault();
+    const password = document.getElementById('login-password').value;
+    const btn = document.getElementById('login-btn');
+    btn.textContent = 'Signing in…';
+    try {
+      const r = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      token = data.token;
+      sessionStorage.setItem('admin_token', token);
+      document.getElementById('login-error').style.display = 'none';
+      showApp();
+    } catch {
+      document.getElementById('login-error').style.display = 'block';
+      btn.textContent = 'Sign In';
+    }
+  }
+
+  function logout() {
+    token = '';
+    sessionStorage.removeItem('admin_token');
+    showLogin();
+  }
+
+  /* ── Data ───────────────────────────────────────────────────── */
+  async function loadProducts() {
+    const r = await fetch('/api/products');
+    const data = await r.json();
+    products = data.products;
+  }
+
+  /* ── Views ──────────────────────────────────────────────────── */
+  function switchView(view, cat, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    currentView = view;
+    activeCategory = cat;
+
+    document.getElementById('view-products').style.display = view === 'products' ? 'block' : 'none';
+    document.getElementById('view-settings').style.display = view === 'settings' ? 'block' : 'none';
+
+    const titles = { products: cat ? CAT_LABELS[cat] : 'All Products', settings: 'Settings' };
+    document.getElementById('topbar-title').textContent = titles[view] || 'Admin';
+    document.querySelector('.topbar-actions').style.display = view === 'products' ? 'flex' : 'none';
+
+    if (view === 'products') {
+      document.getElementById('search-input').value = '';
+      renderStats();
+      renderFilterPills();
+      renderTable();
+    }
+  }
+
+  /* ── Stats ──────────────────────────────────────────────────── */
+  function renderStats() {
+    const counts = {};
+    CATEGORIES.forEach(c => counts[c] = 0);
+    products.forEach(p => { if (counts[p.category] !== undefined) counts[p.category]++; });
+    const el = document.getElementById('stats-grid');
+    el.innerHTML = CATEGORIES.map(c => `
+      <div class="stat-card ${activeCategory === c ? 'active' : ''}" onclick="filterByCat('${c}')">
+        <div class="stat-label">${CAT_LABELS[c]}</div>
+        <div class="stat-value">${counts[c]}</div>
+      </div>`).join('');
+  }
+
+  function filterByCat(cat) {
+    activeCategory = activeCategory === cat ? '' : cat;
+    document.querySelectorAll('.stat-card').forEach((el, i) => {
+      el.classList.toggle('active', CATEGORIES[i] === activeCategory);
+    });
+    renderFilterPills();
+    renderTable();
+  }
+
+  /* ── Filter pills ───────────────────────────────────────────── */
+  function renderFilterPills() {
+    const el = document.getElementById('filter-pills');
+    if (activeCategory) {
+      el.innerHTML = `<div class="filter-pill active" onclick="filterByCat('${activeCategory}')">× ${CAT_LABELS[activeCategory]}</div>`;
+    } else {
+      el.innerHTML = '';
+    }
+  }
+
+  /* ── Table ──────────────────────────────────────────────────── */
+  function renderTable() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    let list = products;
+    if (activeCategory) list = list.filter(p => p.category === activeCategory);
+    if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.subcategory?.toLowerCase().includes(q));
+
+    const tbody = document.getElementById('products-tbody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No products found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(p => `
+      <tr>
+        <td><img src="${esc(p.image)}" class="td-img" onerror="this.style.display='none'"></td>
+        <td>
+          <div class="td-name">${esc(p.name)}</div>
+          <div class="td-sub">${esc(p.subcategory || '')}</div>
+        </td>
+        <td><span class="td-cat">${CAT_LABELS[p.category] || p.category}</span></td>
+        <td class="td-price">NOK ${fmtPrice(p.price)}</td>
+        <td>${renderBadge(p)}</td>
+        <td>
+          <span class="status-dot ${p.inStock ? 'in' : 'out'}"></span>
+          <span style="font-size:0.75rem;color:var(--stone);">${p.inStock ? 'In stock' : 'Out of stock'}</span>
+        </td>
+        <td class="td-actions">
+          <button class="btn-edit-sm" onclick="openEdit('${p.id}')" title="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-danger-sm" onclick="openDelete('${p.id}')" title="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderBadge(p) {
+    if (!p.badge) return `<span class="badge-none">—</span>`;
+    if (p.badgeType === 'clay') return `<span class="badge-clay">${esc(p.badge)}</span>`;
+    return `<span class="badge-light">${esc(p.badge)}</span>`;
+  }
+
+  /* ── Modal ──────────────────────────────────────────────────── */
+  function openAdd() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Add Product';
+    clearForm();
+    document.getElementById('f-category').value = activeCategory || 'chairs';
+    openModal();
+  }
+
+  function openEdit(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Product';
+    document.getElementById('f-name').value = p.name || '';
+    document.getElementById('f-category').value = p.category || 'chairs';
+    document.getElementById('f-subcategory').value = p.subcategory || '';
+    document.getElementById('f-price').value = p.price || '';
+    document.getElementById('f-badge').value = p.badge || '';
+    document.getElementById('f-badgeType').value = p.badgeType || '';
+    document.getElementById('f-image').value = p.image || '';
+    document.getElementById('f-featured').checked = !!p.featured;
+    document.getElementById('f-inStock').checked = p.inStock !== false;
+    updateImagePreview(p.image);
+    openModal();
+  }
+
+  function clearForm() {
+    ['f-name','f-subcategory','f-price','f-badge','f-image'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-badgeType').value = '';
+    document.getElementById('f-featured').checked = false;
+    document.getElementById('f-inStock').checked = true;
+    updateImagePreview('');
+  }
+
+  function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+  function closeModalOnBg(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+
+  async function saveProduct() {
+    const name = document.getElementById('f-name').value.trim();
+    const price = parseInt(document.getElementById('f-price').value);
+    if (!name || isNaN(price)) { toast('Please fill in all required fields.', 'error'); return; }
+
+    const payload = {
+      name,
+      category: document.getElementById('f-category').value,
+      subcategory: document.getElementById('f-subcategory').value.trim(),
+      price,
+      badge: document.getElementById('f-badge').value.trim(),
+      badgeType: document.getElementById('f-badgeType').value,
+      image: document.getElementById('f-image').value.trim(),
+      featured: document.getElementById('f-featured').checked,
+      inStock: document.getElementById('f-inStock').checked,
+    };
+
+    try {
+      if (editingId) {
+        const r = await fetch(`/api/products/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(payload),
+        });
+        if (!r.ok) throw new Error();
+        const updated = await r.json();
+        const i = products.findIndex(p => p.id === editingId);
+        if (i !== -1) products[i] = updated;
+        toast('Product updated.', 'success');
+      } else {
+        const r = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(payload),
+        });
+        if (!r.ok) throw new Error();
+        const created = await r.json();
+        products.push(created);
+        toast('Product added.', 'success');
+      }
+      closeModal();
+      renderStats();
+      renderTable();
+    } catch {
+      toast('Something went wrong. Please try again.', 'error');
+    }
+  }
+
+  /* ── Delete ─────────────────────────────────────────────────── */
+  function openDelete(id) {
+    deletingId = id;
+    const p = products.find(x => x.id === id);
+    document.getElementById('confirm-text').textContent =
+      `Are you sure you want to delete "${p?.name}"? This cannot be undone.`;
+    document.getElementById('confirm-overlay').classList.add('open');
+  }
+
+  function closeConfirm() {
+    deletingId = null;
+    document.getElementById('confirm-overlay').classList.remove('open');
+  }
+
+  async function confirmDelete() {
+    if (!deletingId) return;
+    try {
+      const r = await fetch(`/api/products/${deletingId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error();
+      products = products.filter(p => p.id !== deletingId);
+      closeConfirm();
+      renderStats();
+      renderTable();
+      toast('Product deleted.', 'success');
+    } catch {
+      toast('Delete failed. Please try again.', 'error');
+    }
+  }
+
+  /* ── Image ──────────────────────────────────────────────────── */
+  function updateImagePreview(url) {
+    const wrap = document.getElementById('img-preview-wrap');
+    if (url) {
+      wrap.innerHTML = `<img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<div class=\\'img-placeholder\\'>Failed to load</div>'">`;
+    } else {
+      wrap.innerHTML = '<div class="img-placeholder">No image</div>';
+    }
+  }
+
+  async function handleImageUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUrl = e.target.result;
+      try {
+        const r = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ dataUrl, filename: file.name }),
+        });
+        const data = await r.json();
+        document.getElementById('f-image').value = data.url;
+        updateImagePreview(data.url);
+        toast('Image uploaded.', 'success');
+      } catch {
+        toast('Upload failed.', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Settings ───────────────────────────────────────────────── */
+  async function changePassword(e) {
+    e.preventDefault();
+    const np = document.getElementById('new-password').value;
+    const cp = document.getElementById('confirm-password').value;
+    if (np !== cp) { toast('Passwords do not match.', 'error'); return; }
+    try {
+      const r = await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ newPassword: np }),
+      });
+      if (!r.ok) throw new Error();
+      toast('Password changed successfully.', 'success');
+      document.getElementById('new-password').value = '';
+      document.getElementById('confirm-password').value = '';
+    } catch {
+      toast('Failed to update password.', 'error');
+    }
+  }
+
+  /* ── Toast ──────────────────────────────────────────────────── */
+  let toastTimer;
+  function toast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  /* ── Utils ──────────────────────────────────────────────────── */
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtPrice(n) {
+    return Number(n).toLocaleString('no-NO');
+  }
+</script>
+</body>
+</html>

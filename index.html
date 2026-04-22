@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Base — Modern Interior</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAFAF8',
+            parchment: '#F2EDE7',
+            sand: '#E5DED5',
+            clay: '#B8906B',
+            'clay-deep': '#9B7455',
+            stone: '#7A756E',
+            charcoal: '#2C2A28',
+            ink: '#1A1A18',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+    html { scroll-behavior: smooth; }
+    body { background-color: #FAFAF8; font-family: 'DM Sans', system-ui, sans-serif; color: #1A1A18; }
+
+    /* Nav */
+    #site-nav {
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    #site-nav.scrolled {
+      background-color: rgba(250, 250, 248, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(26,26,24,0.07);
+    }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #1A1A18;
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.2s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #B8906B;
+      transition: width 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    .nav-link:hover { color: #B8906B; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:focus-visible { outline: 2px solid #B8906B; outline-offset: 3px; }
+
+    /* Buttons */
+    .btn-clay {
+      display: inline-block;
+      background: #B8906B;
+      color: #FAFAF8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 15px 36px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-clay:hover { background: #9B7455; transform: translateY(-1px); }
+    .btn-clay:active { transform: translateY(0); }
+    .btn-clay:focus-visible { outline: 2px solid #B8906B; outline-offset: 3px; }
+
+    .btn-outline {
+      display: inline-block;
+      border: 1px solid #1A1A18;
+      color: #1A1A18;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 15px 36px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .btn-outline:hover { background: #1A1A18; color: #FAFAF8; }
+    .btn-outline:active { opacity: 0.85; }
+    .btn-outline:focus-visible { outline: 2px solid #1A1A18; outline-offset: 3px; }
+
+    /* Shadows */
+    .shadow-warm { box-shadow: 0 4px 24px rgba(26,26,24,0.07), 0 1px 4px rgba(26,26,24,0.04); }
+    .shadow-warm-lg { box-shadow: 0 8px 48px rgba(26,26,24,0.10), 0 2px 8px rgba(26,26,24,0.05); }
+
+    /* Hero animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+    .fade-up { opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.4,0,0.2,1) forwards; }
+    .delay-1 { animation-delay: 0.15s; }
+    .delay-2 { animation-delay: 0.3s; }
+    .delay-3 { animation-delay: 0.45s; }
+
+    /* Scroll indicator */
+    @keyframes scrollTick {
+      0%   { transform: translateY(-100%); opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(200%); opacity: 0; }
+    }
+    .scroll-tick { animation: scrollTick 2.2s ease-in-out infinite; }
+
+    /* Category cards */
+    .cat-card { display: block; text-decoration: none; color: inherit; }
+    .cat-card .cat-img { transition: transform 0.65s cubic-bezier(0.4,0,0.2,1); }
+    .cat-card:hover .cat-img { transform: scale(1.05); }
+    .cat-card:focus-visible { outline: 2px solid #B8906B; outline-offset: 3px; }
+
+    /* Product cards */
+    .product-card { cursor: pointer; }
+    .product-card .prod-img { transition: transform 0.55s cubic-bezier(0.4,0,0.2,1); }
+    .product-card:hover .prod-img { transform: scale(1.04); }
+    .product-card .prod-add {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .product-card:hover .prod-add { opacity: 1; transform: translateY(0); }
+
+    /* Icon buttons */
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #1A1A18;
+      padding: 4px;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+    .icon-btn:hover { color: #B8906B; }
+    .icon-btn:focus-visible { outline: 2px solid #B8906B; outline-offset: 3px; }
+
+    /* Footer links */
+    .foot-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      color: rgba(250,250,248,0.5);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .foot-link:hover { color: rgba(250,250,248,0.9); }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ─────────────────────────────────────────────────────── -->
+  <nav id="site-nav" class="fixed top-0 left-0 right-0 z-50 px-8 md:px-12 py-5 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3" style="text-decoration:none;">
+      <svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true">
+        <path d="M13 1.5L24.5 11H20.5V22.5H15.5V16.5H10.5V22.5H5.5V11H1.5L13 1.5Z"
+              stroke="#1A1A18" stroke-width="1.35" stroke-linejoin="round"/>
+      </svg>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:#1A1A18;">HOME BASE</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-10">
+      <a href="chairs.html" class="nav-link">Chairs</a>
+      <a href="tables.html" class="nav-link">Tables</a>
+      <a href="sofas.html" class="nav-link">Sofas</a>
+      <a href="lighting.html" class="nav-link">Lighting</a>
+      <a href="accessories.html" class="nav-link">Accessories</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button class="icon-btn" aria-label="Search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn relative" aria-label="Cart">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:#B8906B;color:#FAFAF8;border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;">0</span>
+      </button>
+      <button class="icon-btn md:hidden" aria-label="Menu">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─────────────────────────────────────────────────────── -->
+  <section style="position:relative;width:100%;height:93vh;overflow:hidden;">
+    <img src="https://placehold.co/1600x900/D8D0C6/C0B8AE?text=." alt="" style="width:100%;height:100%;object-fit:cover;display:block;">
+    <div style="position:absolute;inset:0;background:linear-gradient(105deg, rgba(26,26,24,0.62) 0%, rgba(26,26,24,0.28) 50%, rgba(26,26,24,0.05) 100%);"></div>
+    <!-- text -->
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:0 3rem 6rem;">
+      <p class="fade-up" style="font-family:'DM Sans',sans-serif;font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:rgba(250,250,248,0.65);margin-bottom:1.25rem;">New Collection — 2026</p>
+      <h1 class="fade-up delay-1" style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(3.2rem,8vw,7.5rem);line-height:0.92;letter-spacing:-0.02em;color:#FAFAF8;margin-bottom:2.5rem;">
+        Living spaces,<br><em>refined.</em>
+      </h1>
+      <div class="fade-up delay-2" style="display:flex;align-items:center;gap:2rem;">
+        <a href="#categories" class="btn-clay">Explore Collection</a>
+        <a href="#story" style="font-family:'DM Sans',sans-serif;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.72);text-decoration:none;transition:color 0.2s ease;" onmouseover="this.style.color='rgba(250,250,248,1)'" onmouseout="this.style.color='rgba(250,250,248,0.72)'">Our Story</a>
+      </div>
+    </div>
+    <!-- scroll hint -->
+    <div style="position:absolute;bottom:2.5rem;right:3rem;display:flex;flex-direction:column;align-items:center;gap:0.6rem;">
+      <span style="font-family:'DM Sans',sans-serif;font-size:0.6rem;letter-spacing:0.22em;text-transform:uppercase;color:rgba(250,250,248,0.45);writing-mode:vertical-rl;">Scroll</span>
+      <div style="width:1px;height:52px;background:rgba(250,250,248,0.2);overflow:hidden;">
+        <div class="scroll-tick" style="width:100%;height:40%;background:rgba(250,250,248,0.7);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── INTRO ─────────────────────────────────────────────────────── -->
+  <section style="padding:6rem 2rem;max-width:38rem;margin:0 auto;text-align:center;">
+    <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;color:#7A756E;margin-bottom:1.5rem;">Est. 2026 — Scandinavia</p>
+    <p style="font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:1.65rem;line-height:1.55;color:#2C2A28;">
+      We believe a home should feel effortless — every piece selected for its quiet confidence and its capacity to earn its place.
+    </p>
+  </section>
+
+  <!-- ─── CATEGORIES ────────────────────────────────────────────────── -->
+  <section id="categories" style="padding:2rem 3rem 5rem;">
+    <div style="display:flex;align-items:center;gap:2rem;margin-bottom:3rem;">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.9rem;letter-spacing:-0.01em;white-space:nowrap;color:#1A1A18;">Shop by Category</h2>
+      <div style="flex:1;height:1px;background:#E5DED5;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1.25rem;">
+
+      <a href="chairs.html" class="cat-card">
+        <div style="overflow:hidden;background:#EDE8E1;aspect-ratio:3/4;position:relative;">
+          <img src="https://placehold.co/400x533/DDD5CA/BBA890?text=." alt="Chairs" class="cat-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:1rem 0 0.5rem;">
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#1A1A18;">Chairs</p>
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.75rem;color:#7A756E;margin-top:0.3rem;">24 items</p>
+        </div>
+      </a>
+
+      <a href="tables.html" class="cat-card">
+        <div style="overflow:hidden;background:#E8E3DC;aspect-ratio:3/4;">
+          <img src="https://placehold.co/400x533/D8D0C4/B8A88C?text=." alt="Tables" class="cat-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:1rem 0 0.5rem;">
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#1A1A18;">Tables</p>
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.75rem;color:#7A756E;margin-top:0.3rem;">18 items</p>
+        </div>
+      </a>
+
+      <a href="sofas.html" class="cat-card">
+        <div style="overflow:hidden;background:#EAE4DB;aspect-ratio:3/4;">
+          <img src="https://placehold.co/400x533/E0D8CC/C0A888?text=." alt="Sofas" class="cat-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:1rem 0 0.5rem;">
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#1A1A18;">Sofas</p>
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.75rem;color:#7A756E;margin-top:0.3rem;">12 items</p>
+        </div>
+      </a>
+
+      <a href="lighting.html" class="cat-card">
+        <div style="overflow:hidden;background:#E6E0D8;aspect-ratio:3/4;">
+          <img src="https://placehold.co/400x533/D4CCC0/A89880?text=." alt="Lighting" class="cat-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:1rem 0 0.5rem;">
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#1A1A18;">Lighting</p>
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.75rem;color:#7A756E;margin-top:0.3rem;">31 items</p>
+        </div>
+      </a>
+
+      <a href="accessories.html" class="cat-card">
+        <div style="overflow:hidden;background:#ECE6DF;aspect-ratio:3/4;">
+          <img src="https://placehold.co/400x533/DDD6CE/BBA898?text=." alt="Accessories" class="cat-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:1rem 0 0.5rem;">
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#1A1A18;">Accessories</p>
+          <p style="font-family:'DM Sans',sans-serif;font-size:0.75rem;color:#7A756E;margin-top:0.3rem;">47 items</p>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ─── FEATURED ──────────────────────────────────────────────────── -->
+  <section style="padding:4rem 3rem 6rem;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem;">
+      <div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;color:#7A756E;margin-bottom:0.5rem;">Curated Selection</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:2rem;letter-spacing:-0.01em;color:#1A1A18;">New Arrivals</h2>
+      </div>
+      <a href="chairs.html" class="btn-outline" style="display:none;" id="view-all-btn">View All</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;">
+
+      <!-- Product 1 -->
+      <div class="product-card">
+        <div style="position:relative;overflow:hidden;background:#EDE8E1;margin-bottom:1rem;">
+          <div style="aspect-ratio:3/4;overflow:hidden;">
+            <img src="https://placehold.co/400x533/E2DAD0/B89878?text=." alt="Arc Lounge Chair" class="prod-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div style="position:absolute;top:1rem;left:1rem;">
+            <span style="background:#FAFAF8;color:#1A1A18;font-family:'DM Sans',sans-serif;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;padding:5px 10px;display:inline-block;">New</span>
+          </div>
+          <div class="prod-add" style="position:absolute;bottom:0;left:0;right:0;padding:1rem;">
+            <button class="btn-clay" style="width:100%;text-align:center;">Add to Cart</button>
+          </div>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#7A756E;margin-bottom:0.35rem;">Chairs</p>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.15rem;color:#1A1A18;margin-bottom:0.35rem;">Arc Lounge Chair</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.85rem;color:#7A756E;">NOK 8&thinsp;900</p>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card">
+        <div style="position:relative;overflow:hidden;background:#E8E3DC;margin-bottom:1rem;">
+          <div style="aspect-ratio:3/4;overflow:hidden;">
+            <img src="https://placehold.co/400x533/D8D0C4/A89070?text=." alt="Onyx Side Table" class="prod-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div class="prod-add" style="position:absolute;bottom:0;left:0;right:0;padding:1rem;">
+            <button class="btn-clay" style="width:100%;text-align:center;">Add to Cart</button>
+          </div>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#7A756E;margin-bottom:0.35rem;">Tables</p>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.15rem;color:#1A1A18;margin-bottom:0.35rem;">Onyx Side Table</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.85rem;color:#7A756E;">NOK 4&thinsp;200</p>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card">
+        <div style="position:relative;overflow:hidden;background:#EAE4DB;margin-bottom:1rem;">
+          <div style="aspect-ratio:3/4;overflow:hidden;">
+            <img src="https://placehold.co/400x533/E0D8CC/B89870?text=." alt="Form Floor Lamp" class="prod-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div style="position:absolute;top:1rem;left:1rem;">
+            <span style="background:#B8906B;color:#FAFAF8;font-family:'DM Sans',sans-serif;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;padding:5px 10px;display:inline-block;">Bestseller</span>
+          </div>
+          <div class="prod-add" style="position:absolute;bottom:0;left:0;right:0;padding:1rem;">
+            <button class="btn-clay" style="width:100%;text-align:center;">Add to Cart</button>
+          </div>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#7A756E;margin-bottom:0.35rem;">Lighting</p>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.15rem;color:#1A1A18;margin-bottom:0.35rem;">Form Floor Lamp</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.85rem;color:#7A756E;">NOK 3&thinsp;600</p>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card">
+        <div style="position:relative;overflow:hidden;background:#ECE6DF;margin-bottom:1rem;">
+          <div style="aspect-ratio:3/4;overflow:hidden;">
+            <img src="https://placehold.co/400x533/DDD6CE/AFA888?text=." alt="Linen Modular Sofa" class="prod-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div class="prod-add" style="position:absolute;bottom:0;left:0;right:0;padding:1rem;">
+            <button class="btn-clay" style="width:100%;text-align:center;">Add to Cart</button>
+          </div>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#7A756E;margin-bottom:0.35rem;">Sofas</p>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.15rem;color:#1A1A18;margin-bottom:0.35rem;">Linen Modular Sofa</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.85rem;color:#7A756E;">NOK 24&thinsp;900</p>
+      </div>
+
+    </div>
+    <div style="text-align:center;margin-top:3.5rem;">
+      <a href="chairs.html" class="btn-outline">View All Products</a>
+    </div>
+  </section>
+
+  <!-- ─── SPLIT BANNER ──────────────────────────────────────────────── -->
+  <section style="display:grid;grid-template-columns:1fr 1fr;min-height:55vh;">
+    <a href="chairs.html" style="position:relative;overflow:hidden;display:block;text-decoration:none;" class="cat-card">
+      <img src="https://placehold.co/800x600/C8C2BA/A89880?text=." alt="Chairs" class="cat-img" style="width:100%;height:100%;min-height:320px;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(26,26,24,0.65) 0%, rgba(26,26,24,0.08) 60%, transparent 100%);"></div>
+      <div style="position:absolute;bottom:2.5rem;left:2.5rem;right:2.5rem;">
+        <p style="font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:2rem;color:#FAFAF8;margin-bottom:0.5rem;">Chairs &amp; Seating</p>
+        <span style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.65);">Shop chairs →</span>
+      </div>
+    </a>
+    <a href="lighting.html" style="position:relative;overflow:hidden;display:block;text-decoration:none;" class="cat-card">
+      <img src="https://placehold.co/800x600/BEB8B0/9A9090?text=." alt="Lighting" class="cat-img" style="width:100%;height:100%;min-height:320px;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(26,26,24,0.65) 0%, rgba(26,26,24,0.08) 60%, transparent 100%);"></div>
+      <div style="position:absolute;bottom:2.5rem;left:2.5rem;right:2.5rem;">
+        <p style="font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:2rem;color:#FAFAF8;margin-bottom:0.5rem;">Lighting</p>
+        <span style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.65);">Shop lighting →</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- ─── BRAND STORY ───────────────────────────────────────────────── -->
+  <section id="story" style="padding:7rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;max-width:1200px;margin:0 auto;">
+    <div style="position:relative;">
+      <img src="https://placehold.co/700x840/D4CCC4/B0A898?text=." alt="Our Story" style="width:100%;aspect-ratio:5/6;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:-1.5rem;right:-1.5rem;width:5rem;height:5rem;background:rgba(184,144,107,0.18);"></div>
+    </div>
+    <div style="max-width:26rem;">
+      <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;color:#7A756E;margin-bottom:1.5rem;">Our Philosophy</p>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:2.8rem;line-height:1.05;letter-spacing:-0.01em;color:#1A1A18;margin-bottom:2rem;">Design that<br><em>earns its place.</em></h2>
+      <p style="font-family:'DM Sans',sans-serif;font-size:0.88rem;line-height:1.85;color:#7A756E;margin-bottom:1.25rem;">Home Base was founded in 2026 with a single conviction: that well-designed objects transform how a space feels. We don't follow trends — we seek timeless forms that age with grace.</p>
+      <p style="font-family:'DM Sans',sans-serif;font-size:0.88rem;line-height:1.85;color:#7A756E;margin-bottom:2.5rem;">Each piece is curated with attention to material honesty, structural integrity, and the quiet beauty that comes from restraint.</p>
+      <a href="#categories" class="btn-outline">Explore the Collection</a>
+    </div>
+  </section>
+
+  <!-- ─── NEWSLETTER ────────────────────────────────────────────────── -->
+  <section style="padding:6rem 2rem;background:#F2EDE7;text-align:center;">
+    <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;color:#7A756E;margin-bottom:1rem;">Stay in the loop</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:2.2rem;color:#1A1A18;margin-bottom:1rem;">New arrivals, first.</h2>
+    <p style="font-family:'DM Sans',sans-serif;font-size:0.85rem;line-height:1.75;color:#7A756E;max-width:22rem;margin:0 auto 2.5rem;">Subscribe and be the first to know about new collections, design stories, and exclusive offers.</p>
+    <form style="display:flex;gap:0.75rem;max-width:26rem;margin:0 auto;" onsubmit="return false;">
+      <input type="email" placeholder="Your email address" style="flex:1;background:#FAFAF8;border:1px solid #E5DED5;padding:15px 18px;font-family:'DM Sans',sans-serif;font-size:0.85rem;color:#1A1A18;outline:none;transition:border-color 0.2s ease;" onfocus="this.style.borderColor='#B8906B'" onblur="this.style.borderColor='#E5DED5'">
+      <button class="btn-clay" type="submit">Subscribe</button>
+    </form>
+  </section>
+
+  <!-- ─── FOOTER ────────────────────────────────────────────────────── -->
+  <footer style="background:#1A1A18;padding:5rem 3rem 3rem;">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;margin-bottom:4rem;">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;">
+          <svg width="22" height="20" viewBox="0 0 26 24" fill="none" aria-hidden="true">
+            <path d="M13 1.5L24.5 11H20.5V22.5H15.5V16.5H10.5V22.5H5.5V11H1.5L13 1.5Z" stroke="rgba(250,250,248,0.9)" stroke-width="1.35" stroke-linejoin="round"/>
+          </svg>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:0.95rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:rgba(250,250,248,0.9);">HOME BASE</span>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.78rem;line-height:1.75;color:rgba(250,250,248,0.4);">Curated home interiors for the considered home.<br>Est. 2026.</p>
+      </div>
+      <div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.85);margin-bottom:1.25rem;">Shop</p>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.8rem;">
+          <li><a href="chairs.html" class="foot-link">Chairs</a></li>
+          <li><a href="tables.html" class="foot-link">Tables</a></li>
+          <li><a href="sofas.html" class="foot-link">Sofas</a></li>
+          <li><a href="lighting.html" class="foot-link">Lighting</a></li>
+          <li><a href="accessories.html" class="foot-link">Accessories</a></li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.85);margin-bottom:1.25rem;">Company</p>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.8rem;">
+          <li><a href="#story" class="foot-link">Our Story</a></li>
+          <li><a href="#" class="foot-link">Sustainability</a></li>
+          <li><a href="#" class="foot-link">Careers</a></li>
+          <li><a href="#" class="foot-link">Press</a></li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(250,250,248,0.85);margin-bottom:1.25rem;">Support</p>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.8rem;">
+          <li><a href="#" class="foot-link">Shipping &amp; Returns</a></li>
+          <li><a href="#" class="foot-link">FAQ</a></li>
+          <li><a href="#" class="foot-link">Contact Us</a></li>
+          <li><a href="#" class="foot-link">Warranty</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(250,250,248,0.08);padding-top:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+      <p style="font-family:'DM Sans',sans-serif;font-size:0.72rem;color:rgba(250,250,248,0.3);">© 2026 Home Base. All rights reserved.</p>
+      <div style="display:flex;gap:1.5rem;">
+        <a href="#" class="foot-link" style="font-size:0.72rem;">Privacy</a>
+        <a href="#" class="foot-link" style="font-size:0.72rem;">Terms</a>
+        <a href="#" class="foot-link" style="font-size:0.72rem;">Instagram</a>
+        <a href="#" class="foot-link" style="font-size:0.72rem;">Pinterest</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('site-nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+    // Show view-all btn on desktop
+    if (window.innerWidth >= 768) {
+      document.getElementById('view-all-btn').style.display = 'inline-block';
+    }
+  </script>
+</body>
+</html>
